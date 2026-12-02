@@ -1,4 +1,7 @@
 const TOKEN_KEY = 'bm_token'
+// Em produção, defina VITE_API_URL com a URL do backend (sem barra no final).
+// Em desenvolvimento fica vazio e o proxy do Vite encaminha /api para o backend local.
+const API_BASE = (import.meta.env.VITE_API_URL ?? '') as string
 
 export const tokenStore = {
   get: () => sessionStorage.getItem(TOKEN_KEY),
@@ -17,7 +20,7 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   let res: Response
   try {
-    res = await fetch(`/api${url}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
+    res = await fetch(`${API_BASE}/api${url}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
   } catch {
     throw new ApiError(0, 'Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.')
   }
